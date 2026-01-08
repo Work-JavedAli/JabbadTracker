@@ -1,0 +1,1773 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Jabbad Comeback Tracker v1.0</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <style>
+        /* Reset and Base Styles */
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+        
+        :root {
+            --primary: #2A4365;
+            --secondary: #3182CE;
+            --accent: #38A169;
+            --warning: #D69E2E;
+            --background: #F7FAFC;
+            --text: #1A202C;
+            --success: #38A169;
+            --card-bg: #FFFFFF;
+            --border: #E2E8F0;
+        }
+        
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Oxygen, Ubuntu, sans-serif;
+            background-color: var(--background);
+            color: var(--text);
+            line-height: 1.6;
+            max-width: 100vw;
+            overflow-x: hidden;
+        }
+        
+        /* App Container */
+        .app-container {
+            max-width: 500px;
+            margin: 0 auto;
+            background: var(--card-bg);
+            min-height: 100vh;
+            box-shadow: 0 0 20px rgba(0, 0, 0, 0.1);
+            position: relative;
+            padding-bottom: 80px; /* Space for bottom nav */
+        }
+        
+        /* Header */
+        .app-header {
+            background: linear-gradient(135deg, var(--primary), var(--secondary));
+            color: white;
+            padding: 1.5rem 1rem;
+            text-align: center;
+            position: sticky;
+            top: 0;
+            z-index: 100;
+            box-shadow: 0 2px 10px rgba(0, 0, 0, 0.1);
+        }
+        
+        .app-title {
+            font-size: 1.5rem;
+            font-weight: 600;
+            margin-bottom: 0.5rem;
+        }
+        
+        .app-subtitle {
+            font-size: 0.9rem;
+            opacity: 0.9;
+        }
+        
+        /* Main Content */
+        .main-content {
+            padding: 1rem;
+        }
+        
+        /* View Container */
+        .view-container {
+            display: none;
+            animation: fadeIn 0.3s ease;
+        }
+        
+        .view-container.active {
+            display: block;
+        }
+        
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(10px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+        
+        /* Cards */
+        .card {
+            background: var(--card-bg);
+            border-radius: 10px;
+            padding: 1.5rem;
+            margin-bottom: 1rem;
+            box-shadow: 0 2px 8px rgba(0, 0, 0, 0.08);
+            border: 1px solid var(--border);
+        }
+        
+        .card-title {
+            font-size: 1.2rem;
+            font-weight: 600;
+            margin-bottom: 1rem;
+            color: var(--primary);
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+        }
+        
+        /* Dashboard View */
+        .streak-counter {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 0.5rem;
+            background: linear-gradient(135deg, #fbbf24, #d97706);
+            color: white;
+            padding: 0.5rem 1rem;
+            border-radius: 50px;
+            margin-bottom: 1.5rem;
+            font-weight: 600;
+        }
+        
+        .motivation-quote {
+            font-style: italic;
+            text-align: center;
+            padding: 1.5rem;
+            background: linear-gradient(135deg, #ebf8ff, #bee3f8);
+            border-radius: 10px;
+            margin-bottom: 1.5rem;
+            position: relative;
+        }
+        
+        .motivation-quote::before {
+            content: '"';
+            font-size: 4rem;
+            position: absolute;
+            top: -10px;
+            left: 10px;
+            color: var(--secondary);
+            opacity: 0.3;
+        }
+        
+        .energy-meter {
+            display: flex;
+            justify-content: center;
+            gap: 0.5rem;
+            margin: 1.5rem 0;
+        }
+        
+        .energy-star {
+            font-size: 1.8rem;
+            color: #CBD5E0;
+            cursor: pointer;
+            transition: color 0.2s;
+        }
+        
+        .energy-star.active {
+            color: #F6AD55;
+        }
+        
+        .today-focus {
+            background: linear-gradient(135deg, #c6f6d5, #9ae6b4);
+            padding: 1.5rem;
+            border-radius: 10px;
+            margin-bottom: 1.5rem;
+        }
+        
+        .focus-list {
+            list-style: none;
+            margin-top: 1rem;
+        }
+        
+        .focus-list li {
+            padding: 0.5rem 0;
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+        }
+        
+        .focus-list li::before {
+            content: "•";
+            color: var(--accent);
+            font-size: 1.5rem;
+        }
+        
+        /* Quick Log Form */
+        .activity-types {
+            display: grid;
+            grid-template-columns: repeat(2, 1fr);
+            gap: 0.5rem;
+            margin-bottom: 1.5rem;
+        }
+        
+        .activity-type {
+            padding: 1rem;
+            border: 2px solid var(--border);
+            border-radius: 8px;
+            text-align: center;
+            cursor: pointer;
+            transition: all 0.2s;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 0.5rem;
+        }
+        
+        .activity-type.selected {
+            border-color: var(--accent);
+            background-color: #F0FFF4;
+        }
+        
+        .activity-type i {
+            font-size: 1.5rem;
+            color: var(--primary);
+        }
+        
+        .form-group {
+            margin-bottom: 1.5rem;
+        }
+        
+        .form-group label {
+            display: block;
+            margin-bottom: 0.5rem;
+            font-weight: 600;
+            color: var(--primary);
+        }
+        
+        .form-input {
+            width: 100%;
+            padding: 0.75rem;
+            border: 2px solid var(--border);
+            border-radius: 8px;
+            font-size: 1rem;
+            transition: border-color 0.2s;
+        }
+        
+        .form-input:focus {
+            outline: none;
+            border-color: var(--secondary);
+        }
+        
+        .duration-selector {
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+        }
+        
+        .duration-btn {
+            padding: 0.5rem 1rem;
+            border: 2px solid var(--border);
+            background: white;
+            border-radius: 8px;
+            cursor: pointer;
+            transition: all 0.2s;
+        }
+        
+        .duration-btn.selected {
+            background: var(--secondary);
+            color: white;
+            border-color: var(--secondary);
+        }
+        
+        .mood-selector {
+            display: flex;
+            justify-content: space-between;
+            gap: 0.5rem;
+        }
+        
+        .mood-option {
+            font-size: 2rem;
+            cursor: pointer;
+            opacity: 0.6;
+            transition: all 0.2s;
+            padding: 0.5rem;
+            border-radius: 50%;
+        }
+        
+        .mood-option.selected {
+            opacity: 1;
+            background: #EBF8FF;
+            transform: scale(1.1);
+        }
+        
+        .form-actions {
+            display: flex;
+            gap: 1rem;
+            margin-top: 2rem;
+        }
+        
+        .btn {
+            padding: 0.75rem 1.5rem;
+            border: none;
+            border-radius: 8px;
+            font-size: 1rem;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.2s;
+            flex: 1;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 0.5rem;
+        }
+        
+        .btn-primary {
+            background: var(--accent);
+            color: white;
+        }
+        
+        .btn-primary:hover {
+            background: #2F855A;
+        }
+        
+        .btn-secondary {
+            background: var(--secondary);
+            color: white;
+        }
+        
+        .btn-secondary:hover {
+            background: #2C5282;
+        }
+        
+        .btn-voice {
+            background: var(--warning);
+            color: white;
+        }
+        
+        /* Progress View */
+        .phase-list {
+            list-style: none;
+        }
+        
+        .phase-item {
+            margin-bottom: 1.5rem;
+            padding: 1rem;
+            border: 2px solid var(--border);
+            border-radius: 8px;
+            position: relative;
+        }
+        
+        .phase-item.current {
+            border-color: var(--accent);
+            background: #F0FFF4;
+        }
+        
+        .phase-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 0.5rem;
+        }
+        
+        .phase-name {
+            font-weight: 600;
+            color: var(--primary);
+        }
+        
+        .phase-progress {
+            font-weight: 600;
+            color: var(--accent);
+        }
+        
+        .progress-bar {
+            height: 8px;
+            background: #E2E8F0;
+            border-radius: 4px;
+            overflow: hidden;
+            margin-top: 0.5rem;
+        }
+        
+        .progress-fill {
+            height: 100%;
+            background: linear-gradient(90deg, var(--accent), #68D391);
+            border-radius: 4px;
+            transition: width 0.5s ease;
+        }
+        
+        .skill-grid {
+            display: grid;
+            grid-template-columns: repeat(2, 1fr);
+            gap: 1rem;
+            margin-top: 1rem;
+        }
+        
+        .skill-item {
+            padding: 1rem;
+            background: #EBF8FF;
+            border-radius: 8px;
+            text-align: center;
+        }
+        
+        .skill-name {
+            font-weight: 600;
+            margin-bottom: 0.5rem;
+            color: var(--primary);
+        }
+        
+        .skill-progress {
+            font-size: 0.9rem;
+            color: var(--secondary);
+        }
+        
+        /* Motivation View */
+        .achievement-list {
+            list-style: none;
+        }
+        
+        .achievement-item {
+            display: flex;
+            align-items: center;
+            gap: 1rem;
+            padding: 1rem;
+            margin-bottom: 1rem;
+            background: #FAF5FF;
+            border-radius: 8px;
+            border-left: 4px solid #9F7AEA;
+        }
+        
+        .achievement-icon {
+            font-size: 1.5rem;
+            color: #9F7AEA;
+        }
+        
+        .achievement-text {
+            flex: 1;
+        }
+        
+        /* Settings View */
+        .settings-list {
+            list-style: none;
+        }
+        
+        .setting-item {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 1rem 0;
+            border-bottom: 1px solid var(--border);
+        }
+        
+        .setting-info {
+            flex: 1;
+        }
+        
+        .setting-name {
+            font-weight: 600;
+            margin-bottom: 0.25rem;
+        }
+        
+        .setting-desc {
+            font-size: 0.9rem;
+            color: #718096;
+        }
+        
+        .toggle-switch {
+            position: relative;
+            width: 50px;
+            height: 26px;
+        }
+        
+        .toggle-checkbox {
+            display: none;
+        }
+        
+        .toggle-slider {
+            position: absolute;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            background-color: #CBD5E0;
+            border-radius: 34px;
+            transition: .4s;
+            cursor: pointer;
+        }
+        
+        .toggle-slider:before {
+            position: absolute;
+            content: "";
+            height: 18px;
+            width: 18px;
+            left: 4px;
+            bottom: 4px;
+            background-color: white;
+            border-radius: 50%;
+            transition: .4s;
+        }
+        
+        .toggle-checkbox:checked + .toggle-slider {
+            background-color: var(--accent);
+        }
+        
+        .toggle-checkbox:checked + .toggle-slider:before {
+            transform: translateX(24px);
+        }
+        
+        .settings-actions {
+            margin-top: 2rem;
+        }
+        
+        .btn-danger {
+            background: #FC8181;
+            color: white;
+        }
+        
+        .btn-danger:hover {
+            background: #E53E3E;
+        }
+        
+        /* Bottom Navigation */
+        .bottom-nav {
+            position: fixed;
+            bottom: 0;
+            left: 0;
+            right: 0;
+            background: white;
+            border-top: 1px solid var(--border);
+            display: flex;
+            justify-content: space-around;
+            padding: 0.75rem 0;
+            max-width: 500px;
+            margin: 0 auto;
+            z-index: 1000;
+        }
+        
+        .nav-item {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            text-decoration: none;
+            color: #718096;
+            font-size: 0.8rem;
+            padding: 0.5rem;
+            border-radius: 8px;
+            transition: all 0.2s;
+            flex: 1;
+            max-width: 80px;
+        }
+        
+        .nav-item.active {
+            color: var(--primary);
+            background: #EBF8FF;
+        }
+        
+        .nav-icon {
+            font-size: 1.2rem;
+            margin-bottom: 0.25rem;
+        }
+        
+        /* Recent Activity */
+        .recent-activity {
+            margin-top: 1.5rem;
+        }
+        
+        .activity-item {
+            display: flex;
+            align-items: center;
+            gap: 1rem;
+            padding: 1rem;
+            margin-bottom: 1rem;
+            background: white;
+            border-radius: 8px;
+            border: 1px solid var(--border);
+        }
+        
+        .activity-icon {
+            font-size: 1.5rem;
+            color: var(--secondary);
+            width: 40px;
+            height: 40px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            background: #EBF8FF;
+            border-radius: 50%;
+        }
+        
+        .activity-details {
+            flex: 1;
+        }
+        
+        .activity-title {
+            font-weight: 600;
+            margin-bottom: 0.25rem;
+        }
+        
+        .activity-meta {
+            display: flex;
+            gap: 1rem;
+            font-size: 0.9rem;
+            color: #718096;
+        }
+        
+        /* Toast Notifications */
+        .toast {
+            position: fixed;
+            top: 20px;
+            right: 20px;
+            background: var(--accent);
+            color: white;
+            padding: 1rem 1.5rem;
+            border-radius: 8px;
+            box-shadow: 0 4px 12px rgba(0, 0, 0, 0.15);
+            z-index: 2000;
+            animation: slideIn 0.3s ease;
+            max-width: 300px;
+        }
+        
+        @keyframes slideIn {
+            from { transform: translateX(100%); opacity: 0; }
+            to { transform: translateX(0); opacity: 1; }
+        }
+        
+        /* Responsive Design */
+        @media (max-width: 768px) {
+            .app-container {
+                max-width: 100%;
+                padding-bottom: 80px;
+            }
+            
+            .bottom-nav {
+                max-width: 100%;
+            }
+            
+            .activity-types {
+                grid-template-columns: repeat(2, 1fr);
+            }
+        }
+        
+        @media (min-width: 769px) {
+            .app-container {
+                border-radius: 10px;
+                margin: 20px auto;
+                min-height: calc(100vh - 40px);
+            }
+        }
+        
+        /* Dark Mode Support */
+        @media (prefers-color-scheme: dark) {
+            :root {
+                --background: #1A202C;
+                --card-bg: #2D3748;
+                --text: #F7FAFC;
+                --border: #4A5568;
+            }
+            
+            .card {
+                background: var(--card-bg);
+            }
+            
+            .bottom-nav {
+                background: #2D3748;
+            }
+            
+            .form-input {
+                background: #4A5568;
+                color: white;
+                border-color: #718096;
+            }
+            
+            .duration-btn {
+                background: #4A5568;
+                color: white;
+                border-color: #718096;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="app-container">
+        <!-- Header -->
+        <header class="app-header">
+            <h1 class="app-title">Jabbad Comeback Tracker</h1>
+            <p class="app-subtitle">Transforming daily grind into visible progress</p>
+        </header>
+
+        <!-- Main Content Area -->
+        <main class="main-content">
+            <!-- Dashboard View -->
+            <div id="dashboard-view" class="view-container active">
+                <div class="streak-counter">
+                    <i class="fas fa-fire"></i>
+                    <span id="streak-count">Day 6 of Streak</span>
+                </div>
+
+                <div class="motivation-quote">
+                    <p id="daily-quote">"While the world hits snooze, you're learning Selenium."</p>
+                </div>
+
+                <div class="card">
+                    <h2 class="card-title"><i class="fas fa-bullseye"></i> Today's Focus</h2>
+                    <div class="today-focus">
+                        <ul class="focus-list">
+                            <li>Complete Selenium Waits module</li>
+                            <li>Apply to 3 QA positions</li>
+                            <li>30 minutes of health activity</li>
+                        </ul>
+                    </div>
+                </div>
+
+                <div class="card">
+                    <h2 class="card-title"><i class="fas fa-chart-line"></i> Progress Overview</h2>
+                    <div id="progress-stats">
+                        <!-- Dynamic progress will be inserted here -->
+                    </div>
+                </div>
+
+                <div class="card">
+                    <h2 class="card-title"><i class="fas fa-history"></i> Recent Activity</h2>
+                    <div id="recent-activities">
+                        <!-- Recent activities will be inserted here -->
+                    </div>
+                </div>
+
+                <div class="card">
+                    <h2 class="card-title"><i class="fas fa-bolt"></i> Energy Level</h2>
+                    <div class="energy-meter" id="energy-selector">
+                        <i class="fas fa-star energy-star" data-value="1"></i>
+                        <i class="fas fa-star energy-star" data-value="2"></i>
+                        <i class="fas fa-star energy-star" data-value="3"></i>
+                        <i class="fas fa-star energy-star" data-value="4"></i>
+                        <i class="fas fa-star energy-star" data-value="5"></i>
+                    </div>
+                    <button class="btn btn-primary" onclick="logEnergy()">
+                        <i class="fas fa-save"></i> Save Energy Level
+                    </button>
+                </div>
+            </div>
+
+            <!-- Quick Log View -->
+            <div id="log-view" class="view-container">
+                <div class="card">
+                    <h2 class="card-title"><i class="fas fa-plus-circle"></i> Log Activity</h2>
+                    
+                    <div class="activity-types">
+                        <div class="activity-type" data-type="study" onclick="selectActivityType('study')">
+                            <i class="fas fa-graduation-cap"></i>
+                            <span>Study</span>
+                        </div>
+                        <div class="activity-type" data-type="job" onclick="selectActivityType('job')">
+                            <i class="fas fa-briefcase"></i>
+                            <span>Job App</span>
+                        </div>
+                        <div class="activity-type" data-type="network" onclick="selectActivityType('network')">
+                            <i class="fas fa-network-wired"></i>
+                            <span>Network</span>
+                        </div>
+                        <div class="activity-type" data-type="health" onclick="selectActivityType('health')">
+                            <i class="fas fa-heartbeat"></i>
+                            <span>Health</span>
+                        </div>
+                    </div>
+
+                    <div class="form-group">
+                        <label for="topic">Topic / Skill</label>
+                        <input type="text" id="topic" class="form-input" placeholder="e.g., Selenium Waits, TestNG">
+                    </div>
+
+                    <div class="form-group">
+                        <label>Duration (minutes)</label>
+                        <div class="duration-selector">
+                            <button class="duration-btn" onclick="selectDuration(30)">30</button>
+                            <button class="duration-btn" onclick="selectDuration(60)">60</button>
+                            <button class="duration-btn" onclick="selectDuration(90)">90</button>
+                            <button class="duration-btn" onclick="selectDuration(120)">120</button>
+                        </div>
+                    </div>
+
+                    <div class="form-group">
+                        <label for="notes">Notes / Key Learnings</label>
+                        <textarea id="notes" class="form-input" rows="3" placeholder="What did you learn? What went well?" maxlength="300"></textarea>
+                        <small style="float: right; color: #718096;"><span id="char-count">0</span>/300</small>
+                    </div>
+
+                    <div class="form-group">
+                        <label>Energy Level</label>
+                        <div class="energy-meter" id="log-energy">
+                            <i class="fas fa-star energy-star" data-value="1"></i>
+                            <i class="fas fa-star energy-star" data-value="2"></i>
+                            <i class="fas fa-star energy-star" data-value="3"></i>
+                            <i class="fas fa-star energy-star" data-value="4"></i>
+                            <i class="fas fa-star energy-star" data-value="5"></i>
+                        </div>
+                    </div>
+
+                    <div class="form-group">
+                        <label>Mood</label>
+                        <div class="mood-selector">
+                            <div class="mood-option" onclick="selectMood('😊')">😊</div>
+                            <div class="mood-option" onclick="selectMood('😐')">😐</div>
+                            <div class="mood-option" onclick="selectMood('😌')">😌</div>
+                            <div class="mood-option" onclick="selectMood('😢')">😢</div>
+                            <div class="mood-option" onclick="selectMood('🔥')">🔥</div>
+                        </div>
+                    </div>
+
+                    <div class="form-actions">
+                        <button class="btn btn-primary" onclick="saveActivity()">
+                            <i class="fas fa-save"></i> Save Activity
+                        </button>
+                        <button class="btn btn-voice" onclick="startVoiceInput()">
+                            <i class="fas fa-microphone"></i> Voice
+                        </button>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Progress View -->
+            <div id="progress-view" class="view-container">
+                <div class="card">
+                    <h2 class="card-title"><i class="fas fa-map-marked-alt"></i> Journey Map</h2>
+                    <ul class="phase-list" id="phase-list">
+                        <!-- Phases will be inserted here -->
+                    </ul>
+                </div>
+
+                <div class="card">
+                    <h2 class="card-title"><i class="fas fa-code-branch"></i> Skill Tree</h2>
+                    <div class="skill-grid" id="skill-grid">
+                        <!-- Skills will be inserted here -->
+                    </div>
+                </div>
+
+                <div class="card">
+                    <h2 class="card-title"><i class="fas fa-chart-pie"></i> Weekly Summary</h2>
+                    <div id="weekly-chart">
+                        <!-- Chart will be inserted here -->
+                    </div>
+                </div>
+            </div>
+
+            <!-- Motivation View -->
+            <div id="motivation-view" class="view-container">
+                <div class="card">
+                    <h2 class="card-title"><i class="fas fa-trophy"></i> Achievements</h2>
+                    <ul class="achievement-list" id="achievement-list">
+                        <!-- Achievements will be inserted here -->
+                    </ul>
+                </div>
+
+                <div class="card">
+                    <h2 class="card-title"><i class="fas fa-quote-right"></i> Motivation Engine</h2>
+                    <button class="btn btn-secondary" onclick="getRandomQuote()">
+                        <i class="fas fa-random"></i> New Motivation
+                    </button>
+                    <div id="quote-display" class="motivation-quote" style="margin-top: 1rem;">
+                        <p>Click the button for personalized motivation!</p>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Settings View -->
+            <div id="settings-view" class="view-container">
+                <div class="card">
+                    <h2 class="card-title"><i class="fas fa-cog"></i> Settings</h2>
+                    
+                    <ul class="settings-list">
+                        <li class="setting-item">
+                            <div class="setting-info">
+                                <div class="setting-name">Dark Mode</div>
+                                <div class="setting-desc">Auto-adjusts to system preference</div>
+                            </div>
+                            <label class="toggle-switch">
+                                <input type="checkbox" id="dark-mode-toggle" class="toggle-checkbox">
+                                <span class="toggle-slider"></span>
+                            </label>
+                        </li>
+                        
+                        <li class="setting-item">
+                            <div class="setting-info">
+                                <div class="setting-name">Privacy Mode</div>
+                                <div class="setting-desc">Hide sensitive achievement details</div>
+                            </div>
+                            <label class="toggle-switch">
+                                <input type="checkbox" id="privacy-toggle" class="toggle-checkbox" checked>
+                                <span class="toggle-slider"></span>
+                            </label>
+                        </li>
+                        
+                        <li class="setting-item">
+                            <div class="setting-info">
+                                <div class="setting-name">Daily Notifications</div>
+                                <div class="setting-desc">Morning focus reminder at 6:30 AM</div>
+                            </div>
+                            <label class="toggle-switch">
+                                <input type="checkbox" id="notifications-toggle" class="toggle-checkbox">
+                                <span class="toggle-slider"></span>
+                            </label>
+                        </li>
+                    </ul>
+
+                    <div class="settings-actions">
+                        <button class="btn btn-primary" onclick="exportData()">
+                            <i class="fas fa-download"></i> Export Data
+                        </button>
+                        <button class="btn btn-secondary" onclick="importData()">
+                            <i class="fas fa-upload"></i> Import Data
+                        </button>
+                        <button class="btn btn-danger" onclick="clearData()">
+                            <i class="fas fa-trash"></i> Clear All Data
+                        </button>
+                    </div>
+                </div>
+            </div>
+        </main>
+
+        <!-- Bottom Navigation -->
+        <nav class="bottom-nav">
+            <a href="#" class="nav-item active" onclick="showView('dashboard')">
+                <i class="fas fa-home nav-icon"></i>
+                <span>Dashboard</span>
+            </a>
+            <a href="#" class="nav-item" onclick="showView('log')">
+                <i class="fas fa-plus-circle nav-icon"></i>
+                <span>Log</span>
+            </a>
+            <a href="#" class="nav-item" onclick="showView('progress')">
+                <i class="fas fa-chart-bar nav-icon"></i>
+                <span>Progress</span>
+            </a>
+            <a href="#" class="nav-item" onclick="showView('motivation')">
+                <i class="fas fa-trophy nav-icon"></i>
+                <span>Motivation</span>
+            </a>
+            <a href="#" class="nav-item" onclick="showView('settings')">
+                <i class="fas fa-cog nav-icon"></i>
+                <span>Settings</span>
+            </a>
+        </nav>
+    </div>
+
+    <script>
+        // Data Manager
+        const DataManager = {
+            initialize() {
+                if (!localStorage.getItem('jct_initialized')) {
+                    this.setupDefaultData();
+                }
+                this.loadData();
+            },
+
+            setupDefaultData() {
+                const defaultData = {
+                    userProfile: {
+                        name: "Visionary",
+                        startDate: new Date().toISOString().split('T')[0],
+                        currentPhase: "qa_automation",
+                        streak: 6,
+                        lastActive: new Date().toISOString(),
+                        energyPatterns: [],
+                        privacyFlags: {
+                            hideFinancialDetails: true,
+                            hidePastAchievements: false,
+                            motivationalMode: "aggressive"
+                        }
+                    },
+
+                    dailyLogs: [
+                        {
+                            date: this.getFormattedDate(new Date(Date.now() - 86400000)),
+                            activities: [
+                                {
+                                    type: "study",
+                                    topic: "Selenium Waits",
+                                    duration: 90,
+                                    notes: "Mastered implicit vs explicit waits",
+                                    energy: 3,
+                                    mood: "😊"
+                                }
+                            ],
+                            wins: ["Woke up at 6 AM", "Completed 2 practice exercises"],
+                            reflections: "Feeling more confident with Selenium"
+                        }
+                    ],
+
+                    milestones: [
+                        {
+                            id: "qa_foundation",
+                            name: "QA Automation Foundation",
+                            startDate: "2026-01-01",
+                            targetEndDate: "2026-02-28",
+                            progress: 45,
+                            skills: ["selenium", "java", "testng"],
+                            achievements: ["Basic Selenium setup", "First test case"]
+                        },
+                        {
+                            id: "job_search",
+                            name: "Job Search & Transition",
+                            startDate: "2026-03-01",
+                            targetEndDate: "2026-06-30",
+                            progress: 10,
+                            skills: ["resume", "interview", "portfolio"],
+                            achievements: []
+                        },
+                        {
+                            id: "financial_stability",
+                            name: "Financial Stability",
+                            startDate: "2026-01-01",
+                            targetEndDate: "2026-12-31",
+                            progress: 15,
+                            skills: ["budgeting", "negotiation"],
+                            achievements: []
+                        },
+                        {
+                            id: "ai_ml",
+                            name: "AI/ML Learning",
+                            startDate: "2027-01-01",
+                            targetEndDate: "2027-12-31",
+                            progress: 0,
+                            skills: ["python", "tensorflow", "statistics"],
+                            achievements: []
+                        }
+                    ],
+
+                    skills: [
+                        { name: "Selenium", progress: 80, category: "automation" },
+                        { name: "Java", progress: 60, category: "automation" },
+                        { name: "TestNG", progress: 30, category: "automation" },
+                        { name: "Postman", progress: 40, category: "automation" },
+                        { name: "Jenkins", progress: 20, category: "tools" },
+                        { name: "Git", progress: 70, category: "tools" },
+                        { name: "Communication", progress: 85, category: "soft" }
+                    ],
+
+                    quotes: [
+                        {
+                            text: "While the world hits snooze, you're learning Selenium.",
+                            context: "morning",
+                            phase: "qa_automation",
+                            energyLevel: "low"
+                        },
+                        {
+                            text: "Every test case you write is a step toward financial freedom.",
+                            context: "evening",
+                            phase: "qa_automation",
+                            energyLevel: "medium"
+                        },
+                        {
+                            text: "From ₹12k to ₹8 LPA - the journey of 1000 days begins with today's study session.",
+                            context: "anytime",
+                            phase: "qa_automation",
+                            energyLevel: "high"
+                        },
+                        {
+                            text: "Your future self thanks you for today's effort.",
+                            context: "evening",
+                            phase: "all",
+                            energyLevel: "low"
+                        }
+                    ],
+
+                    achievements: [
+                        {
+                            title: "1M+ Downloads",
+                            description: "Your Android app reached millions",
+                            icon: "fa-mobile-alt",
+                            unlocked: true,
+                            sensitive: true
+                        },
+                        {
+                            title: "30-Day Streak",
+                            description: "Consistent learning for a month",
+                            icon: "fa-calendar-check",
+                            unlocked: false,
+                            sensitive: false
+                        },
+                        {
+                            title: "Selenium Master",
+                            description: "Complete all Selenium modules",
+                            icon: "fa-code",
+                            unlocked: false,
+                            sensitive: false
+                        },
+                        {
+                            title: "Early Riser",
+                            description: "30 days of 6 AM study sessions",
+                            icon: "fa-sun",
+                            unlocked: true,
+                            sensitive: false
+                        }
+                    ]
+                };
+
+                localStorage.setItem('jct_data', JSON.stringify(defaultData));
+                localStorage.setItem('jct_initialized', 'true');
+            },
+
+            loadData() {
+                const data = JSON.parse(localStorage.getItem('jct_data') || '{}');
+                return data;
+            },
+
+            saveData(data) {
+                localStorage.setItem('jct_data', JSON.stringify(data));
+            },
+
+            addActivity(activity) {
+                const data = this.loadData();
+                const today = this.getFormattedDate(new Date());
+                
+                let todayLog = data.dailyLogs.find(log => log.date === today);
+                
+                if (!todayLog) {
+                    todayLog = {
+                        date: today,
+                        activities: [],
+                        wins: [],
+                        reflections: ""
+                    };
+                    data.dailyLogs.push(todayLog);
+                    
+                    // Update streak
+                    data.userProfile.streak++;
+                    data.userProfile.lastActive = new Date().toISOString();
+                }
+                
+                todayLog.activities.push(activity);
+                this.saveData(data);
+                return data;
+            },
+
+            getFormattedDate(date) {
+                return date.toISOString().split('T')[0];
+            }
+        };
+
+        // App State
+        let currentState = {
+            selectedActivityType: null,
+            selectedDuration: null,
+            selectedEnergy: 3,
+            selectedMood: null,
+            currentView: 'dashboard'
+        };
+
+        // DOM Elements
+        const elements = {
+            views: {
+                dashboard: document.getElementById('dashboard-view'),
+                log: document.getElementById('log-view'),
+                progress: document.getElementById('progress-view'),
+                motivation: document.getElementById('motivation-view'),
+                settings: document.getElementById('settings-view')
+            },
+            
+            // Dashboard elements
+            streakCount: document.getElementById('streak-count'),
+            dailyQuote: document.getElementById('daily-quote'),
+            progressStats: document.getElementById('progress-stats'),
+            recentActivities: document.getElementById('recent-activities'),
+            
+            // Log form elements
+            topicInput: document.getElementById('topic'),
+            notesInput: document.getElementById('notes'),
+            charCount: document.getElementById('char-count'),
+            
+            // Navigation
+            navItems: document.querySelectorAll('.nav-item')
+        };
+
+        // Initialize the app
+        function initApp() {
+            DataManager.initialize();
+            setupEventListeners();
+            renderDashboard();
+            updateNavigation();
+        }
+
+        // Event Listeners
+        function setupEventListeners() {
+            // Character count for notes
+            elements.notesInput.addEventListener('input', function() {
+                elements.charCount.textContent = this.value.length;
+            });
+
+            // Energy star selectors
+            document.querySelectorAll('#energy-selector .energy-star').forEach(star => {
+                star.addEventListener('click', function() {
+                    const value = parseInt(this.dataset.value);
+                    selectEnergy(value, 'dashboard');
+                });
+            });
+
+            document.querySelectorAll('#log-energy .energy-star').forEach(star => {
+                star.addEventListener('click', function() {
+                    const value = parseInt(this.dataset.value);
+                    selectEnergy(value, 'log');
+                });
+            });
+
+            // Initialize with default energy
+            selectEnergy(3, 'dashboard');
+            selectEnergy(3, 'log');
+        }
+
+        // View Management
+        function showView(viewName) {
+            // Hide all views
+            Object.values(elements.views).forEach(view => {
+                view.classList.remove('active');
+            });
+
+            // Show selected view
+            elements.views[viewName].classList.add('active');
+            currentState.currentView = viewName;
+
+            // Update navigation
+            updateNavigation();
+
+            // Render specific view content
+            switch(viewName) {
+                case 'dashboard':
+                    renderDashboard();
+                    break;
+                case 'progress':
+                    renderProgressView();
+                    break;
+                case 'motivation':
+                    renderMotivationView();
+                    break;
+                case 'settings':
+                    renderSettingsView();
+                    break;
+            }
+        }
+
+        function updateNavigation() {
+            elements.navItems.forEach(item => {
+                item.classList.remove('active');
+            });
+            
+            const activeNav = document.querySelector(`.nav-item[onclick*="${currentState.currentView}"]`);
+            if (activeNav) {
+                activeNav.classList.add('active');
+            }
+        }
+
+        // Activity Logging
+        function selectActivityType(type) {
+            currentState.selectedActivityType = type;
+            
+            // Update UI
+            document.querySelectorAll('.activity-type').forEach(el => {
+                el.classList.remove('selected');
+            });
+            
+            const selected = document.querySelector(`.activity-type[data-type="${type}"]`);
+            if (selected) {
+                selected.classList.add('selected');
+            }
+        }
+
+        function selectDuration(minutes) {
+            currentState.selectedDuration = minutes;
+            
+            // Update UI
+            document.querySelectorAll('.duration-btn').forEach(btn => {
+                btn.classList.remove('selected');
+            });
+            
+            // Find the button that was clicked
+            const buttons = document.querySelectorAll('.duration-btn');
+            buttons.forEach(btn => {
+                if (btn.textContent == minutes) {
+                    btn.classList.add('selected');
+                }
+            });
+        }
+
+        function selectEnergy(level, context) {
+            currentState.selectedEnergy = level;
+            
+            // Update UI
+            const stars = document.querySelectorAll(`#${context}-energy .energy-star`);
+            stars.forEach((star, index) => {
+                if (index < level) {
+                    star.classList.add('active');
+                } else {
+                    star.classList.remove('active');
+                }
+            });
+        }
+
+        function selectMood(mood) {
+            currentState.selectedMood = mood;
+            
+            // Update UI
+            document.querySelectorAll('.mood-option').forEach(el => {
+                el.classList.remove('selected');
+            });
+            
+            // Find the selected mood
+            const moodOptions = document.querySelectorAll('.mood-option');
+            moodOptions.forEach(option => {
+                if (option.textContent === mood) {
+                    option.classList.add('selected');
+                }
+            });
+        }
+
+        function saveActivity() {
+            // Validation
+            if (!currentState.selectedActivityType) {
+                showToast('Please select an activity type', 'warning');
+                return;
+            }
+            
+            if (!currentState.selectedDuration) {
+                showToast('Please select duration', 'warning');
+                return;
+            }
+            
+            if (!elements.topicInput.value.trim()) {
+                showToast('Please enter a topic', 'warning');
+                return;
+            }
+
+            // Create activity object
+            const activity = {
+                type: currentState.selectedActivityType,
+                topic: elements.topicInput.value.trim(),
+                duration: currentState.selectedDuration,
+                notes: elements.notesInput.value.trim(),
+                energy: currentState.selectedEnergy,
+                mood: currentState.selectedMood || '😊',
+                timestamp: new Date().toISOString()
+            };
+
+            // Save to storage
+            const updatedData = DataManager.addActivity(activity);
+
+            // Reset form
+            resetLogForm();
+
+            // Show success message
+            showToast('Activity logged successfully!', 'success');
+
+            // Update dashboard
+            renderDashboard();
+
+            // Switch to dashboard
+            showView('dashboard');
+        }
+
+        function resetLogForm() {
+            currentState.selectedActivityType = null;
+            currentState.selectedDuration = null;
+            currentState.selectedMood = null;
+            
+            // Reset UI
+            document.querySelectorAll('.activity-type').forEach(el => {
+                el.classList.remove('selected');
+            });
+            
+            document.querySelectorAll('.duration-btn').forEach(btn => {
+                btn.classList.remove('selected');
+            });
+            
+            document.querySelectorAll('.mood-option').forEach(el => {
+                el.classList.remove('selected');
+            });
+            
+            elements.topicInput.value = '';
+            elements.notesInput.value = '';
+            elements.charCount.textContent = '0';
+            
+            selectEnergy(3, 'log');
+        }
+
+        function logEnergy() {
+            const energyLevel = currentState.selectedEnergy;
+            const data = DataManager.loadData();
+            
+            // Save energy pattern
+            data.userProfile.energyPatterns.push({
+                date: DataManager.getFormattedDate(new Date()),
+                energy: energyLevel
+            });
+            
+            DataManager.saveData(data);
+            showToast('Energy level saved', 'success');
+        }
+
+        // Dashboard Rendering
+        function renderDashboard() {
+            const data = DataManager.loadData();
+            
+            // Update streak
+            elements.streakCount.textContent = `Day ${data.userProfile.streak} of Streak`;
+            
+            // Update quote
+            updateDailyQuote();
+            
+            // Update progress stats
+            renderProgressStats();
+            
+            // Update recent activities
+            renderRecentActivities();
+        }
+
+        function renderProgressStats() {
+            const data = DataManager.loadData();
+            const today = DataManager.getFormattedDate(new Date());
+            const todayLog = data.dailyLogs.find(log => log.date === today);
+            
+            let html = '';
+            
+            if (todayLog && todayLog.activities.length > 0) {
+                const totalMinutes = todayLog.activities.reduce((sum, activity) => sum + activity.duration, 0);
+                const activityCount = todayLog.activities.length;
+                
+                html = `
+                    <div style="display: grid; grid-template-columns: repeat(2, 1fr); gap: 1rem; text-align: center;">
+                        <div style="padding: 1rem; background: #EBF8FF; border-radius: 8px;">
+                            <div style="font-size: 1.5rem; font-weight: 600; color: var(--primary);">${totalMinutes}</div>
+                            <div style="font-size: 0.9rem; color: #718096;">Minutes Today</div>
+                        </div>
+                        <div style="padding: 1rem; background: #F0FFF4; border-radius: 8px;">
+                            <div style="font-size: 1.5rem; font-weight: 600; color: var(--accent);">${activityCount}</div>
+                            <div style="font-size: 0.9rem; color: #718096;">Activities</div>
+                        </div>
+                    </div>
+                    
+                    <div style="margin-top: 1rem; padding: 1rem; background: #FAF5FF; border-radius: 8px;">
+                        <div style="display: flex; justify-content: space-between; margin-bottom: 0.5rem;">
+                            <span>Current Phase Progress</span>
+                            <span style="font-weight: 600; color: var(--accent);">${data.milestones[0].progress}%</span>
+                        </div>
+                        <div class="progress-bar">
+                            <div class="progress-fill" style="width: ${data.milestones[0].progress}%"></div>
+                        </div>
+                    </div>
+                `;
+            } else {
+                html = `
+                    <div style="text-align: center; padding: 2rem;">
+                        <i class="fas fa-clipboard-list" style="font-size: 3rem; color: var(--border); margin-bottom: 1rem;"></i>
+                        <p style="color: #718096;">No activities logged yet today.</p>
+                        <button class="btn btn-primary" onclick="showView('log')" style="margin-top: 1rem;">
+                            <i class="fas fa-plus-circle"></i> Log Your First Activity
+                        </button>
+                    </div>
+                `;
+            }
+            
+            elements.progressStats.innerHTML = html;
+        }
+
+        function renderRecentActivities() {
+            const data = DataManager.loadData();
+            const today = DataManager.getFormattedDate(new Date());
+            
+            // Get last 3 activities from today or yesterday
+            let recentActivities = [];
+            
+            // Today's activities
+            const todayLog = data.dailyLogs.find(log => log.date === today);
+            if (todayLog) {
+                recentActivities = [...todayLog.activities];
+            }
+            
+            // If less than 3, get from yesterday
+            if (recentActivities.length < 3) {
+                const yesterday = new Date(Date.now() - 86400000);
+                const yesterdayFormatted = DataManager.getFormattedDate(yesterday);
+                const yesterdayLog = data.dailyLogs.find(log => log.date === yesterdayFormatted);
+                
+                if (yesterdayLog) {
+                    recentActivities = [...recentActivities, ...yesterdayLog.activities.slice(0, 3 - recentActivities.length)];
+                }
+            }
+            
+            // Render activities
+            let html = '';
+            
+            if (recentActivities.length > 0) {
+                recentActivities.slice(0, 3).forEach(activity => {
+                    const typeIcons = {
+                        study: 'fa-graduation-cap',
+                        job: 'fa-briefcase',
+                        network: 'fa-network-wired',
+                        health: 'fa-heartbeat'
+                    };
+                    
+                    const typeColors = {
+                        study: '#3182CE',
+                        job: '#38A169',
+                        network: '#9F7AEA',
+                        health: '#F56565'
+                    };
+                    
+                    html += `
+                        <div class="activity-item">
+                            <div class="activity-icon" style="background: ${typeColors[activity.type]}20; color: ${typeColors[activity.type]};">
+                                <i class="fas ${typeIcons[activity.type]}"></i>
+                            </div>
+                            <div class="activity-details">
+                                <div class="activity-title">${activity.topic}</div>
+                                <div class="activity-meta">
+                                    <span><i class="far fa-clock"></i> ${activity.duration} min</span>
+                                    <span><i class="fas fa-star" style="color: #F6AD55;"></i> ${activity.energy}/5</span>
+                                    <span>${activity.mood}</span>
+                                </div>
+                            </div>
+                        </div>
+                    `;
+                });
+            } else {
+                html = `
+                    <div style="text-align: center; padding: 2rem; color: #718096;">
+                        <i class="fas fa-history" style="font-size: 2rem; margin-bottom: 1rem;"></i>
+                        <p>No recent activities found. Start logging your journey!</p>
+                    </div>
+                `;
+            }
+            
+            elements.recentActivities.innerHTML = html;
+        }
+
+        function updateDailyQuote() {
+            const data = DataManager.loadData();
+            const quotes = data.quotes;
+            const randomQuote = quotes[Math.floor(Math.random() * quotes.length)];
+            elements.dailyQuote.textContent = `"${randomQuote.text}"`;
+        }
+
+        // Progress View Rendering
+        function renderProgressView() {
+            renderPhases();
+            renderSkills();
+            renderWeeklyChart();
+        }
+
+        function renderPhases() {
+            const data = DataManager.loadData();
+            const phaseList = document.getElementById('phase-list');
+            
+            let html = '';
+            data.milestones.forEach((phase, index) => {
+                const isCurrent = index === 0; // First phase is current for MVP
+                
+                html += `
+                    <li class="phase-item ${isCurrent ? 'current' : ''}">
+                        <div class="phase-header">
+                            <div class="phase-name">${phase.name}</div>
+                            <div class="phase-progress">${phase.progress}%</div>
+                        </div>
+                        <div class="progress-bar">
+                            <div class="progress-fill" style="width: ${phase.progress}%"></div>
+                        </div>
+                        <div style="margin-top: 0.5rem; font-size: 0.9rem; color: #718096;">
+                            ${phase.startDate} → ${phase.targetEndDate}
+                        </div>
+                    </li>
+                `;
+            });
+            
+            phaseList.innerHTML = html;
+        }
+
+        function renderSkills() {
+            const data = DataManager.loadData();
+            const skillGrid = document.getElementById('skill-grid');
+            
+            let html = '';
+            data.skills.forEach(skill => {
+                html += `
+                    <div class="skill-item">
+                        <div class="skill-name">${skill.name}</div>
+                        <div class="skill-progress">${skill.progress}% complete</div>
+                        <div class="progress-bar" style="margin-top: 0.5rem; height: 6px;">
+                            <div class="progress-fill" style="width: ${skill.progress}%"></div>
+                        </div>
+                    </div>
+                `;
+            });
+            
+            skillGrid.innerHTML = html;
+        }
+
+        function renderWeeklyChart() {
+            const chartContainer = document.getElementById('weekly-chart');
+            
+            // Create a simple text chart for MVP
+            const weekDays = ['Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat', 'Sun'];
+            const mockData = [120, 90, 150, 60, 180, 30, 0]; // Minutes per day
+            
+            let maxData = Math.max(...mockData);
+            if (maxData === 0) maxData = 1;
+            
+            let html = '<div style="margin-top: 1rem;">';
+            
+            weekDays.forEach((day, index) => {
+                const percentage = (mockData[index] / maxData) * 100;
+                const today = new Date().getDay();
+                const isToday = (index + 1) % 7 === today;
+                
+                html += `
+                    <div style="display: flex; align-items: center; margin-bottom: 0.75rem;">
+                        <div style="width: 40px; font-size: 0.9rem; color: ${isToday ? 'var(--accent)' : '#718096'}; font-weight: ${isToday ? '600' : 'normal'}">${day}</div>
+                        <div style="flex: 1; margin-left: 1rem;">
+                            <div style="width: ${percentage}%; height: 20px; background: ${isToday ? 'var(--accent)' : 'var(--secondary)'}; border-radius: 4px;"></div>
+                        </div>
+                        <div style="width: 50px; text-align: right; font-size: 0.9rem; color: #718096;">${mockData[index]}min</div>
+                    </div>
+                `;
+            });
+            
+            html += '</div>';
+            chartContainer.innerHTML = html;
+        }
+
+        // Motivation View Rendering
+        function renderMotivationView() {
+            renderAchievements();
+        }
+
+        function renderAchievements() {
+            const data = DataManager.loadData();
+            const privacyMode = document.getElementById('privacy-toggle')?.checked || true;
+            const achievementList = document.getElementById('achievement-list');
+            
+            let html = '';
+            data.achievements.forEach(achievement => {
+                // Skip sensitive achievements if privacy mode is on
+                if (privacyMode && achievement.sensitive) {
+                    return;
+                }
+                
+                const iconClass = achievement.unlocked ? 'fas' : 'far';
+                
+                html += `
+                    <li class="achievement-item">
+                        <div class="achievement-icon">
+                            <i class="${iconClass} ${achievement.icon}"></i>
+                        </div>
+                        <div class="achievement-text">
+                            <div style="font-weight: 600; margin-bottom: 0.25rem;">${achievement.title}</div>
+                            <div style="font-size: 0.9rem; color: #718096;">${achievement.description}</div>
+                        </div>
+                        <div style="color: ${achievement.unlocked ? 'var(--accent)' : '#CBD5E0'};">
+                            <i class="fas ${achievement.unlocked ? 'fa-unlock' : 'fa-lock'}"></i>
+                        </div>
+                    </li>
+                `;
+            });
+            
+            achievementList.innerHTML = html;
+        }
+
+        function getRandomQuote() {
+            const data = DataManager.loadData();
+            const quotes = data.quotes;
+            const randomQuote = quotes[Math.floor(Math.random() * quotes.length)];
+            
+            const quoteDisplay = document.getElementById('quote-display');
+            quoteDisplay.innerHTML = `<p>"${randomQuote.text}"</p>`;
+        }
+
+        // Settings View Rendering
+        function renderSettingsView() {
+            // Set toggle states based on saved preferences
+            const data = DataManager.loadData();
+            const privacyToggle = document.getElementById('privacy-toggle');
+            if (privacyToggle) {
+                privacyToggle.checked = data.userProfile.privacyFlags.hideFinancialDetails;
+            }
+        }
+
+        // Data Management Functions
+        function exportData() {
+            const data = DataManager.loadData();
+            const blob = new Blob([JSON.stringify(data, null, 2)], { type: 'application/json' });
+            const url = URL.createObjectURL(blob);
+            
+            const a = document.createElement('a');
+            a.href = url;
+            a.download = `jabbad-tracker-backup-${new Date().toISOString().split('T')[0]}.json`;
+            document.body.appendChild(a);
+            a.click();
+            document.body.removeChild(a);
+            URL.revokeObjectURL(url);
+            
+            showToast('Data exported successfully', 'success');
+        }
+
+        function importData() {
+            const input = document.createElement('input');
+            input.type = 'file';
+            input.accept = '.json';
+            
+            input.onchange = function(e) {
+                const file = e.target.files[0];
+                const reader = new FileReader();
+                
+                reader.onload = function(e) {
+                    try {
+                        const importedData = JSON.parse(e.target.result);
+                        localStorage.setItem('jct_data', JSON.stringify(importedData));
+                        showToast('Data imported successfully', 'success');
+                        // Refresh the app
+                        initApp();
+                    } catch (error) {
+                        showToast('Invalid file format', 'error');
+                    }
+                };
+                
+                reader.readAsText(file);
+            };
+            
+            input.click();
+        }
+
+        function clearData() {
+            if (confirm('Are you sure you want to clear all data? This cannot be undone.')) {
+                localStorage.removeItem('jct_data');
+                localStorage.removeItem('jct_initialized');
+                showToast('All data cleared', 'success');
+                setTimeout(() => {
+                    location.reload();
+                }, 1000);
+            }
+        }
+
+        // Voice Input (Simulated for MVP)
+        function startVoiceInput() {
+            showToast('Voice input coming in v1.1!', 'info');
+            // For MVP, just populate some sample data
+            selectActivityType('study');
+            elements.topicInput.value = 'Selenium Advanced Concepts';
+            selectDuration(90);
+            elements.notesInput.value = 'Working with dynamic elements and frames';
+            elements.charCount.textContent = elements.notesInput.value.length;
+            selectEnergy(4, 'log');
+            selectMood('😊');
+        }
+
+        // Utility Functions
+        function showToast(message, type = 'info') {
+            // Remove existing toast
+            const existingToast = document.querySelector('.toast');
+            if (existingToast) {
+                existingToast.remove();
+            }
+            
+            // Create new toast
+            const toast = document.createElement('div');
+            toast.className = 'toast';
+            toast.style.background = type === 'success' ? 'var(--accent)' : 
+                                   type === 'warning' ? 'var(--warning)' : 
+                                   type === 'error' ? '#FC8181' : 'var(--secondary)';
+            
+            toast.textContent = message;
+            document.body.appendChild(toast);
+            
+            // Remove after 3 seconds
+            setTimeout(() => {
+                toast.style.animation = 'slideIn 0.3s ease reverse';
+                setTimeout(() => {
+                    if (toast.parentNode) {
+                        toast.parentNode.removeChild(toast);
+                    }
+                }, 300);
+            }, 3000);
+        }
+
+        // Initialize the app when DOM is loaded
+        document.addEventListener('DOMContentLoaded', initApp);
+    </script>
+</body>
+</html>
